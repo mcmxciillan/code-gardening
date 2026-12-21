@@ -1,6 +1,6 @@
 # Human-Facing Visual HTML Dashboard Guide
 
-Shared specification for generating self-contained visual HTML dashboards (`architecture-dashboard.html`, `espalier-dashboard.html`, `deforestation-dashboard.html`, `bushog-dashboard.html`, `bonsai-dashboard.html`, `seed-catalog-dashboard.html`, `garden-party-showcase.html`).
+Shared specification for generating self-contained visual HTML dashboards (`architecture-dashboard.html`, `espalier-dashboard.html`, `kudzu-dashboard.html`, `deforestation-dashboard.html`, `bushog-dashboard.html`, `bonsai-dashboard.html`, `greenhouse-dashboard.html`, `seed-catalog-dashboard.html`, `garden-party-showcase.html`).
 
 ## 1. Plain-English Rule
 
@@ -37,7 +37,7 @@ Dashboards must open directly from disk (`open <path>.html`) with zero build ste
   <script src="https://cdn.tailwindcss.com"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'strict' });
   </script>
 </head>
 <body class="bg-slate-50 text-slate-900 p-8 max-w-7xl mx-auto space-y-8">
