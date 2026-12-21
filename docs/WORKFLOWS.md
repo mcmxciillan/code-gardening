@@ -6,13 +6,15 @@ This guide walks through the complete end-to-end software development lifecycle 
 graph LR
     A["1. greenfield-architecture<br>(New Systems & Major Features)"] --> G["Deep Seams & Test Anchors"]
     E1["2. /espalier<br>(Minimal Trained Small Features)"] --> G
-    B["3. /deforestation<br>(Legacy Code Overhauls)"] --> G
-    C["4. /bushog<br>(Targeted Defect Batches)"] --> G
-    H["5. /bonsai<br>(Surgical Code Pruning)"] --> G
-    S["6. /seed-catalog<br>(Shared Vocabulary & Docs)"] --> G
-    P["7. /garden-party<br>(Progressive-Depth HTML Showcase)"] --> G
-    G --> D["8. /survey<br>(PR Gen + 0-Trust Code Review)"]
-    D -->|Approved| E["9. /tidy<br>(Merge, Close Issues, Verify Deploy)"]
+    K["3. /kudzu<br>(Max-Parallelism Agent Swarms)"] --> G
+    B["4. /deforestation<br>(Legacy Code Overhauls)"] --> G
+    C["5. /bushog<br>(Targeted Defect Batches)"] --> G
+    H["6. /bonsai<br>(Surgical Code Pruning)"] --> G
+    GH["7. /greenhouse<br>(Unit & E2E Test Suites)"] --> G
+    S["8. /seed-catalog<br>(Shared Vocabulary & Docs)"] --> G
+    P["9. /garden-party<br>(Progressive-Depth HTML Showcase)"] --> G
+    G --> D["10. /survey<br>(PR Gen + Visual Proof + 0-Trust Review)"]
+    D -->|Approved| E["11. /tidy<br>(Merge, Close Issues, Verify Deploy)"]
     E --> F["🚀 Production Deployed & Clean Repo"]
 ```
 
@@ -44,7 +46,19 @@ graph LR
 
 ---
 
-## Workflow 3: Modernizing a Legacy Spaghetti Codebase (`/deforestation`)
+## Workflow 3: Unleashing a Maximum-Parallelism Swarm (`/kudzu`)
+
+1. **Invoke `/kudzu`** on any large or multi-part code, migration, test, audit, or research goal.
+2. **Pre-Swarm Git Snapshot & `<branch>-swarm` Isolation (Code Tasks)**:
+   - Commits any uncommitted repository state on the current branch first, then creates and switches to `<current-or-given-branch>-swarm` while locking `BASELINE_SHA` so pre-swarm work stays 100% isolated.
+3. **Terrain Scouting, 5-Axis Task Fission & Tier-0 Contract Freeze**:
+   - Launches parallel read-only scouts, freezes shared types/contracts upfront (`Tier 0`) to unlock cross-layer parallelism, and fractures the goal into as many atomic parallel runners as genuinely exist using disjoint path leases (or `.kudzu/worktrees/` isolation).
+4. **Parallel Runner Waves, Canopy Stitch & Per-Agent Before/After Dashboard**:
+   - Executes waves concurrently, commits each code runner atomically (`[kudzu:runner-ID]`), stitches shared barrels/routers, verifies `100% GREEN` tests and end-to-end seam integration, and opens `kudzu-dashboard.html` listing every agent's primary task alongside its exact **Before State** and **After State**.
+
+---
+
+## Workflow 4: Modernizing a Legacy Spaghetti Codebase (`/deforestation`)
 
 1. **Invoke `/deforestation`**:
    - The orchestrator spawns 4 context-isolated read-only scanner subagents (Delivery, Domain, UI State, Integrations).
@@ -60,7 +74,7 @@ graph LR
 
 ---
 
-## Workflow 4: Clearing Bug Batches (`/bushog`)
+## Workflow 5: Clearing Bug Batches (`/bushog`)
 
 1. **Invoke `/bushog`** with a list of issues, stack traces, or failing tests.
 2. **Triage & Disjoint Worker Allocation**:
@@ -72,7 +86,7 @@ graph LR
 
 ---
 
-## Workflow 5: Surgical Code & Dependency Pruning (`/bonsai`)
+## Workflow 6: Surgical Code & Dependency Pruning (`/bonsai`)
 
 1. **Invoke `/bonsai`** on a target file, subsystem, PR diff, or the entire repository.
 2. **Baseline & 5-Shear Audit**:
@@ -84,7 +98,19 @@ graph LR
 
 ---
 
-## Workflow 6: Shared Vocabulary, Semantic Renames & Documentation Synthesis (`/seed-catalog`)
+## Workflow 7: Unit & End-to-End Test Engineering (`/greenhouse`)
+
+1. **Invoke `/greenhouse`** on any repository, subsystem, or user journey needing unit and/or E2E tests.
+2. **Framework Scan & Best-Fit Provisioning**:
+   - Inspects manifests and configs for existing unit and E2E test harnesses (`Vitest`, `Playwright`, `pytest`, `go test`, `cargo test`, etc.). When both exist, runs a baseline pass immediately; when either or both are missing, researches the best-fit stack for the project's runtime and E2E surface (Web Browser, Headless API, or CLI Binary), confirms new dependency installs, and bootstraps smoke-verified configs.
+3. **High-Value Unit Suites & Zero-Flake E2E Journeys**:
+   - Authors public-seam unit tests across the 4-Quadrant Matrix (happy paths, boundary inputs, fail-closed auth/tenant/invariant rejections, and idempotency/fault recovery) with independent literal oracles and zero self-mocking, alongside user-centric E2E critical journeys using resilient locators and auto-retrying assertions (`0` hardcoded sleeps).
+4. **Repeat-Run Flake Check & Visual Confidence Dashboard**:
+   - Runs full coverage and multi-pass E2E flake checks (`0%` flaky), quarantines any uncovered latent production bugs without encoding broken behavior as truth, and opens `greenhouse-dashboard.html`.
+
+---
+
+## Workflow 8: Shared Vocabulary, Semantic Renames & Documentation Synthesis (`/seed-catalog`)
 
 1. **Invoke `/seed-catalog`** on an existing or newly architected repository.
 2. **Terminology, Identifier & Seam Inventory**:
@@ -96,7 +122,7 @@ graph LR
 
 ---
 
-## Workflow 7: Progressive-Depth Codebase Showcase (`/garden-party`)
+## Workflow 9: Progressive-Depth Codebase Showcase (`/garden-party`)
 
 1. **Invoke `/garden-party`** when presenting a codebase to business executives, clients, product managers, or engineering teams.
 2. **Codebase & Pipeline Discovery**:
@@ -111,19 +137,20 @@ graph LR
 
 ---
 
-## Workflow 8: Quality Gate & PR Review (`/survey`)
+## Workflow 10: Quality Gate, Visual UI Proof & PR Review (`/survey`)
 
 1. **Invoke `/survey`** on completed work (from any skill or standalone branch).
-2. **PR Compilation**:
-   - Extracts git diff, links originating specs/tickets (when present) or campaign deliverables, and creates a 100% checkable Acceptance Criteria matrix in `PR-DRAFT.md`.
-3. **0-Trust Adversarial Code Review**:
-   - Spawns an independent subagent with a zero-trust mandate.
-   - Audits code and docs against `REVIEW-RUBRIC.md` (8 Pillars, `GLOSSARY.md` vocabulary alignment when present, `/bonsai` net-negative footprint, and `/seed-catalog` link integrity).
-   - Emits a structured verdict (`APPROVED`, `REQUEST_CHANGES`, `BLOCKING_VETO`) and publishes the GitHub PR.
+2. **Temporary Playwright Before/After Visual Proof (When UI Work Is Present)**:
+   - Whenever changed files touch UI views, components, routes, styles, or HTML surfaces, runs a temporary Playwright script against both the current branch (`After`) and a detached `MERGE_BASE` worktree (`Before`), saves `before-*.png` and `after-*.png`, and tears down all temporary scripts/worktrees so `git status` stays clean.
+3. **PR Compilation**:
+   - Extracts git diff, embeds the Before/After Visual UI Proof table (or marks `N/A — Non-UI Change`), links originating specs/tickets (when present) or campaign deliverables, and creates a 100% checkable Acceptance Criteria matrix in `PR-DRAFT.md`.
+4. **0-Trust Adversarial Code & Pixel Review**:
+   - Spawns an independent subagent with a zero-trust mandate that inspects both the code diff and the captured Before/After PNG screenshots against `REVIEW-RUBRIC.md` (visual fidelity, 8 Pillars, `GLOSSARY.md` vocabulary alignment, and campaign gates).
+   - Emits a structured verdict (`APPROVED`, `REQUEST_CHANGES`, `BLOCKING_VETO`), hosts UI screenshots on an unmerged `pr-assets/*` branch so images render inline without polluting the merged branch diff, and publishes the GitHub PR.
 
 ---
 
-## Workflow 9: Release & Lifecycle Closure (`/tidy`)
+## Workflow 11: Release & Lifecycle Closure (`/tidy`)
 
 1. **Invoke `/tidy`** once a PR is approved.
 2. **Pre-Merge Health Check**: Verifies CI/CD checks and tree cleanliness.

@@ -3,7 +3,7 @@
 ## 1. Traceability & Context
 - **Related Spec**: `[docs/specs/SPEC-ID-name.md]` (or Issue / Ticket `#123`)
 - **Primary Domain / Subsystem**: `[e.g., Auth, Storage, Billing, Content, UI]`
-- **Refactoring Type**: `[Greenfield Feature | /espalier Minimal Feature | /deforestation Seam Overhaul | /bushog Bug Batch | /bonsai Code & Dependency Pruning | /seed-catalog Vocabulary & Docs | /garden-party Showcase]`
+- **Refactoring Type**: `[Greenfield Feature | /espalier Minimal Feature | /kudzu Parallel Swarm | /deforestation Seam Overhaul | /bushog Bug Batch | /bonsai Code & Dependency Pruning | /greenhouse Unit & E2E Test Suite | /seed-catalog Vocabulary & Docs | /garden-party Showcase]`
 
 ---
 
@@ -21,22 +21,32 @@
 ```mermaid
 graph TD
     subgraph "Before (Friction / Leaky Abstraction)"
-        B_Caller[Delivery / UI] --> B_Storage[(Direct DB / Storage)]
-        B_Caller --> B_Vendor[Raw Vendor API]
+        B_Caller["Delivery / UI"] --> B_Storage[("Direct DB / Storage")]
+        B_Caller --> B_Vendor["Raw Vendor API"]
     end
 
     subgraph "After (Deep Seam / Decoupled)"
-        A_Caller[Delivery Adapter <30 lines] --> A_Guard[Declarative Guard]
-        A_Guard --> A_Deep[Deep Domain Module]
-        A_Deep --> A_Storage[(Transactional Storage + Invariants)]
-        A_Deep --> A_Gateway[Anti-Corruption Gateway]
-        A_Gateway --> A_Vendor[Vendor API]
+        A_Caller["Delivery Adapter (<30 lines)"] --> A_Guard["Declarative Guard"]
+        A_Guard --> A_Deep["Deep Domain Module"]
+        A_Deep --> A_Storage[("Transactional Storage + Invariants")]
+        A_Deep --> A_Gateway["Anti-Corruption Gateway"]
+        A_Gateway --> A_Vendor["Vendor API"]
     end
 ```
 
 ---
 
-## 4. Acceptance Criteria Verification Matrix
+## 4. Visual UI Proof (Before vs. After — Temporary Playwright)
+*(Mandatory whenever any UI view, component, route, style, or HTML surface is touched; temporary Playwright scripts and detached worktrees are cleaned up after capture. Write `N/A — Non-UI Change` only when zero rendered UI surfaces are affected.)*
+
+| UI Surface / Route & Viewport | Before (`<BASE_SHORT_SHA>`) | After (`<HEAD_SHORT_SHA>`) | Visual Delta & Interaction Verified |
+| :--- | :--- | :--- | :--- |
+| `[e.g., /settings/billing — Desktop 1280x800]` | `![Before](https://github.com/<owner>/<repo>/blob/pr-assets/<branch>/before-desktop.png?raw=true)` | `![After](https://github.com/<owner>/<repo>/blob/pr-assets/<branch>/after-desktop.png?raw=true)` | `[Plain-English summary of rendered UI change, states exercised, and 0 console/page errors]` |
+| `[e.g., /settings/billing — Mobile 390x844]` | `![Before Mobile](https://github.com/<owner>/<repo>/blob/pr-assets/<branch>/before-mobile.png?raw=true)` | `![After Mobile](https://github.com/<owner>/<repo>/blob/pr-assets/<branch>/after-mobile.png?raw=true)` | `[Responsive layout & overflow check]` |
+
+---
+
+## 5. Acceptance Criteria Verification Matrix
 
 | Acceptance Criteria (from Spec / Ticket) | Implementation Status | Evidence / Verification Test |
 | :--- | :--- | :--- |
@@ -46,7 +56,7 @@ graph TD
 
 ---
 
-## 5. The 8-Pillars Compliance Scorecard
+## 6. The 8-Pillars Compliance Scorecard
 
 - [ ] **Pillar 1 (Entities & Types)**: Explicit domain typing with zero `any` or loose casts.
 - [ ] **Pillar 2 (Invariants & Compliance)**: Atomic cascades, audit logs, and versioning snapshots executed within transaction.
@@ -59,7 +69,7 @@ graph TD
 
 ---
 
-## 6. Test Verification & Proof
+## 7. Test Verification & Proof
 ```
 [Paste output of test runner showing 100% passing tests and coverage metrics]
 ```

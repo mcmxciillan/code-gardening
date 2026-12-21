@@ -6,10 +6,15 @@ Evaluate every change with zero self-preferential bias: verify every claim again
 
 ---
 
-## Gate 1: Acceptance Criteria Parity (Spec-to-Code Disproof)
-- **Check**: Does the code, documentation, and verification suite satisfy 100% of the acceptance criteria in the originating spec, issue, or campaign summary (`PR-DRAFT.md`)?
-- **Disproof Test**: Search for boundary conditions named or implied by the criteria (empty inputs, null/optional fields, concurrent writes, upstream timeouts, unauthorized actors, or broken doc links) that lack explicit handling and verification.
-- **Veto Trigger (`BLOCKING_VETO`)**: Any acceptance criterion left unimplemented, stubbed/mocked in production code, or lacking real verification evidence (an automated test assertion at `file:line` for code changes, or a deterministic file/link/diff verification proof for `/bonsai` and `/seed-catalog` changes).
+## Gate 1: Acceptance Criteria Parity & Visual UI Proof (Spec-to-Code & Pixel Disproof)
+- **Check**: Does the code, documentation, verification suite, and—for any UI-impacting change—Playwright Before/After visual proof satisfy 100% of the acceptance criteria in the originating spec, issue, or campaign summary (`PR-DRAFT.md`)?
+- **Disproof Test**: Search for boundary conditions named or implied by the criteria (empty inputs, null/optional fields, concurrent writes, upstream timeouts, unauthorized actors, responsive viewport overflow, or broken doc links) that lack explicit handling and verification.
+- **Visual UI Proof Check (Mandatory When Any UI Surface Is Touched)**:
+  - Whenever any changed file touches a UI page, component, route, stylesheet, theme/Tailwind config, HTML artifact, or UI state hook (`*.tsx`, `*.jsx`, `*.vue`, `*.svelte`, `*.astro`, `*.html`, `*.css`, `*.scss`), inspect every `before-*.png` and `after-*.png` image directly using `read_file`.
+  - Confirm both images executed identical routes/viewports, render real populated UI (not blank screens, unintended `404`/framework error overlays, unstyled FOUC, clipped/overlapping text, or broken responsive layouts), and confirm `git status --porcelain` / `git diff` contain **zero** leftover temporary Playwright specs, runner directories, stray `.png` dumps, or temporary lockfile edits.
+- **Veto Trigger (`BLOCKING_VETO`)**:
+  1. Any acceptance criterion left unimplemented, stubbed/mocked in production code, or lacking real verification evidence (an automated test assertion at `file:line` for code changes, or a deterministic file/link/diff verification proof for `/bonsai` and `/seed-catalog` changes).
+  2. Any UI-impacting PR that omits real Before & After Playwright screenshots, exhibits visual rendering regressions/error screens upon image inspection, or leaves temporary Playwright test artifacts polluting the repository.
 
 ---
 
@@ -74,3 +79,11 @@ Apply the sub-gates below whenever the corresponding repository artifact or camp
 ### 5. Espalier Minimal Feature Audit (When Reviewing `/espalier` Changes)
 - **Pass**: Diff stays within the planned minimal Touch-List and code budget, extends existing deep modules rather than duplicating logic, accesses other features exclusively through public barrels (zero deep internal imports or circular deps), introduces zero heavy third-party libraries, and passes a Bonsai self-prune conciseness check.
 - **Flag**: Copy-pasted auth/validation/domain logic that already exists in another seam, deep internal imports into peer features, unnecessary shallow wrapper files, or verbose 12-line boilerplate where 3 clear lines suffice.
+
+### 6. Kudzu Swarm Isolation & Canopy Stitch Audit (When Reviewing `/kudzu` Changes)
+- **Pass**: Swarm commits live on an isolated `<branch>-swarm` branch leaving the pre-swarm base branch intact, all parallel runner modules are wired end-to-end into shared barrels/routers (`0` orphaned seams), zero temporary `.kudzu/` worktrees or merge-conflict markers remain, and `kudzu-dashboard.html` documents the Before and After state of every agent.
+- **Flag**: Unwired modules left detached after parallel waves, duplicate helpers created by sibling runners, leftover worktree artifacts, or uncommitted edits outside the swarm branch.
+
+### 7. Greenhouse Test Quality & Anti-Flake Audit (When Reviewing `/greenhouse` Changes)
+- **Pass**: Unit tests exercise public interfaces across happy paths, boundaries, and auth/invariant rejections using independent literal expected values and counterfactual fault sensitivity (mocking external third-party boundaries only); E2E tests use user-facing locators (`getByRole` / `getByLabel`), auto-retrying assertions (`0` hardcoded `waitForTimeout`/`sleep` delays), and pass repeat-run flake checks with `.gitignore` hygiene intact.
+- **Flag**: "Coverage theater" smoke assertions (`toBeDefined()` without state/value verification), tautological formulas copied from production code, mocking internal domain collaborators/ORMs, fragile CSS child-chain selectors, hardcoded sleeps, or encoding a discovered production bug as expected passing behavior.
