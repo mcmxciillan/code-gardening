@@ -133,6 +133,103 @@ class SwarmDbTestSuite(unittest.TestCase):
         )
         self.assertEqual(code_wt, 0, err_wt)
 
+        # Duplicate worktree_path in same wave MUST fail
+        code_dup_wt, _, err_dup_wt = invoke_inproc(
+            "assign", "--db", str(self.db),
+            "--agent", "runner-05", "--role", "Duplicate Worktree Runner", "--wave", "1",
+            "--scope", "billing", "--task", "Collide on worktree dir",
+            "--paths", "src/other.ts",
+            "--worktree", "./.kudzu/worktrees/runner-04/",
+        )
+        self.assertNotEqual(code_dup_wt, 0)
+        self.assertIn("worktree collision", err_dup_wt)
+
+    def test_dotfiles_parent_traversal_root_lease_and_bracket_paths(self) -> None:
+        self.init_default_db()
+        # Dotfiles and Next.js [param] bracket paths preserve exact characters without JSONDecodeError
+        code_dot, _, err_dot = invoke_inproc(
+            "assign", "--db", str(self.db),
+            "--agent", "runner-01", "--role", "CI & Route Runner", "--wave", "1",
+            "--scope", "infra", "--task", "Update CI and dynamic route",
+            "--paths", "./.github/workflows/ci.yml, .gitignore, app/[locale]/billing/page.tsx",
+        )
+        self.assertEqual(code_dot, 0, err_dot)
+        conn = sqlite3.connect(str(self.db))
+        stored_paths = json.loads(conn.execute("SELECT owned_paths FROM assign WHERE agent_id = 'runner-01'").fetchone()[0])
+        conn.close()
+        self.assertEqual(stored_paths, [".github/workflows/ci.yml", ".gitignore", "app/[locale]/billing/page.tsx"])
+
+        # Parent '..' traversal resolving to an already leased path MUST collide
+        code_trav, _, err_trav = invoke_inproc(
+            "assign", "--db", str(self.db),
+            "--agent", "runner-02", "--role", "Traversal Colliding Runner", "--wave", "1",
+            "--scope", "infra", "--task", "Sneaky parent traversal",
+            "--paths", "app/settings/../[locale]/billing/page.tsx",
+        )
+        self.assertNotEqual(code_trav, 0)
+        self.assertIn("disjoint-lease collision", err_trav)
+
+        # Repo-root '.' lease in Wave 1 MUST collide with any existing Wave 1 file lease
+        code_root, _, err_root = invoke_inproc(
+            "assign", "--db", str(self.db),
+            "--agent", "runner-03", "--role", "Root Lease Runner", "--wave", "1",
+            "--scope", "infra", "--task", "Claim entire repo root",
+            "--paths", ".",
+        )
+        self.assertNotEqual(code_root, 0)
+        self.assertIn("disjoint-lease collision", err_root)
+
+        # Path escaping repository root ('../outside.ts') MUST fail closed
+        code_esc, _, err_esc = invoke_inproc(
+            "assign", "--db", str(self.db),
+            "--agent", "runner-04", "--role", "Escaping Runner", "--wave", "1",
+            "--scope", "infra", "--task", "Escape repo root",
+            "--paths", "../outside.ts",
+        )
+        self.assertNotEqual(code_esc, 0)
+        self.assertIn("escapes repository root", err_esc)
+
+        # Bracket-prefixed non-JSON --why bullets parse cleanly without JSONDecodeError
+        self.assertEqual(
+            swarm_db.parse_list_field("[Fast] Cuts latency, [Safe] Atomic tx"),
+            ["[Fast] Cuts latency", "[Safe] Atomic tx"],
+        )
+
+    def test_gaps_found_verdict_renders_attention_kpi_and_rose_badge(self) -> None:
+        self.init_default_db()
+        batch = [
+            {"agent_id": "runner-01", "role": "Runner", "kind": "runner", "wave": 1, "scope": "billing", "primary_task": "Build module", "owned_paths": ["src/a.ts"]},
+            {"agent_id": "verifier-01", "role": "Verifier", "kind": "verifier", "wave": 99, "scope": "global", "primary_task": "Audit seams"},
+        ]
+        invoke_inproc("assign", "--db", str(self.db), "--batch-stdin", stdin_text=json.dumps(batch))
+        invoke_inproc(
+            "land", "--db", str(self.db), "--json", "-",
+            stdin_text=json.dumps([
+                {
+                    "agent_id": "runner-01",
+                    "before_summary": "Prior state",
+                    "after_summary": "New module",
+                    "verification_proof": "unit tests green",
+                    "verdict": "VERIFIED GREEN",
+                },
+                {
+                    "agent_id": "verifier-01",
+                    "before_summary": "Candidate branch",
+                    "after_summary": "Orphaned barrel export detected",
+                    "verification_proof": "missing export in index.ts",
+                    "verdict": "GAPS_FOUND",
+                },
+            ]),
+        )
+        out_html = self.root / "gaps-dashboard.html"
+        code_dash, _, err_dash = invoke_inproc("render-dashboard", "--db", str(self.db), "--out", str(out_html))
+        self.assertEqual(code_dash, 0, err_dash)
+        rendered = out_html.read_text(encoding="utf-8")
+        self.assertNotIn("100% GREEN", rendered)
+        self.assertIn("GAPS / ATTENTION", rendered)
+        self.assertIn("1/2 Verified", rendered)
+        self.assertIn("bg-rose-500 text-white\">GAPS_FOUND</span>", rendered)
+
     def test_scoped_notes_context_isolation_and_truncation(self) -> None:
         self.init_default_db()
         invoke_inproc(

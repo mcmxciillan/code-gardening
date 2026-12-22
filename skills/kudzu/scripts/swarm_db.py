@@ -15,7 +15,8 @@ from datetime import datetime, timezone
 import html
 import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
+import posixpath
 import sqlite3
 import subprocess
 import sys
@@ -24,6 +25,7 @@ from typing import Any, Iterator
 NOTE_KINDS = ("contract", "discovery", "warning", "blocker")
 SUBTASK_KINDS = ("canopy_stitch", "followup_shard", "verification_gap")
 AGENT_KINDS = ("scout", "runner", "verifier")
+FAILURE_VERDICT_TOKENS = ("FAIL", "GAP", "BLOCK", "VETO", "ERROR")
 MAX_NOTE_CHARS = 2400
 
 SCHEMA_SQL = """
@@ -120,14 +122,29 @@ def write_tx(conn: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
 
 
 def norm_rel_path(raw: str) -> str:
-    cleaned = raw.strip().replace("\\", "/").lstrip("./")
-    return str(PurePosixPath(cleaned)) if cleaned and cleaned != "." else ""
+    cleaned = raw.strip().replace("\\", "/").lstrip("/")
+    if not cleaned:
+        return ""
+    normalized = posixpath.normpath(cleaned)
+    if normalized == ".." or normalized.startswith("../"):
+        raise SystemExit(f"error: path '{raw}' escapes repository root ('{normalized}')")
+    return normalized
 
 
 def paths_overlap(path_a: str, path_b: str) -> bool:
     a, b = norm_rel_path(path_a), norm_rel_path(path_b)
     if not a or not b:
         return False
+    return a == "." or b == "." or a == b or a.startswith(f"{b}/") or b.startswith(f"{a}/")
+
+
+def worktrees_overlap(wt_a: str, wt_b: str) -> bool:
+    raw_a = wt_a.strip().replace("\\", "/")
+    raw_b = wt_b.strip().replace("\\", "/")
+    if not raw_a or not raw_b:
+        return False
+    a = posixpath.normpath(raw_a)
+    b = posixpath.normpath(raw_b)
     return a == b or a.startswith(f"{b}/") or b.startswith(f"{a}/")
 
 
@@ -140,9 +157,12 @@ def parse_list_field(raw: Any) -> list[str]:
     if not text:
         return []
     if text.startswith("["):
-        loaded = json.loads(text)
-        if isinstance(loaded, list):
-            return [str(x).strip() for x in loaded if str(x).strip()]
+        try:
+            loaded = json.loads(text)
+            if isinstance(loaded, list):
+                return [str(x).strip() for x in loaded if str(x).strip()]
+        except json.JSONDecodeError:
+            pass
     return [item.strip() for item in text.split(",") if item.strip()]
 
 
@@ -234,12 +254,23 @@ def check_wave_lease_conflicts(
     worktree_path: str,
     allow_overlap: bool,
 ) -> None:
-    if allow_overlap or worktree_path or not candidate_paths or wave <= 0:
+    if allow_overlap or wave <= 0:
         return
     rows = conn.execute(
         "SELECT agent_id, owned_paths, worktree_path FROM assign WHERE wave = ? AND agent_id != ?",
         (wave, agent_id),
     ).fetchall()
+    if worktree_path:
+        for row in rows:
+            if row["worktree_path"] and worktrees_overlap(worktree_path, row["worktree_path"]):
+                raise SystemExit(
+                    f"error: wave {wave} worktree collision between '{agent_id}' "
+                    f"('{worktree_path}') and '{row['agent_id']}' ('{row['worktree_path']}'). "
+                    "Assign each concurrent worktree runner a distinct worktree directory."
+                )
+        return
+    if not candidate_paths:
+        return
     for row in rows:
         if row["worktree_path"]:
             continue
@@ -629,7 +660,7 @@ def cmd_land(args: argparse.Namespace) -> None:
                     utc_now(),
                 ),
             )
-            new_status = "failed" if "FAIL" in verdict.upper() or "GAP" in verdict.upper() else "landed"
+            new_status = "failed" if has_failure_verdict(verdict) else "landed"
             conn.execute("UPDATE assign SET status = ? WHERE agent_id = ?", (new_status, agent_id))
             landed_ids.append(agent_id)
 
@@ -782,6 +813,18 @@ def esc_mermaid(diagram: str) -> str:
     return html.escape(diagram.strip(), quote=False)
 
 
+def has_failure_verdict(verdict: str) -> bool:
+    upper = (verdict or "").upper()
+    return any(tok in upper for tok in FAILURE_VERDICT_TOKENS)
+
+
+def is_verified_green(row: sqlite3.Row) -> bool:
+    if row["before_summary"] is None or row["status"] == "failed":
+        return False
+    verdict = (row["verdict"] or "").strip().upper()
+    return "PENDING" not in verdict and not has_failure_verdict(verdict)
+
+
 def cmd_render_dashboard(args: argparse.Namespace) -> None:
     conn = open_db(args.db)
     ann = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM announce").fetchall()}
@@ -826,6 +869,8 @@ def cmd_render_dashboard(args: argparse.Namespace) -> None:
     wave_labels: dict[str, str] = {}
     runner_wave_sizes: dict[int, int] = {}
     landed_count = 0
+    verified_count = 0
+    failed_count = 0
     for r in rows:
         w_tag, w_lbl = wave_tag(int(r["wave"]), r["kind"])
         wave_counts[w_tag] = wave_counts.get(w_tag, 0) + 1
@@ -833,6 +878,19 @@ def cmd_render_dashboard(args: argparse.Namespace) -> None:
         runner_wave_sizes[int(r["wave"])] = runner_wave_sizes.get(int(r["wave"]), 0) + 1
         if r["before_summary"] is not None:
             landed_count += 1
+        if is_verified_green(r):
+            verified_count += 1
+        elif r["status"] == "failed" or has_failure_verdict(r["verdict"] or ""):
+            failed_count += 1
+
+    open_gap_subtasks = sum(1 for s in subtasks if s["kind"] == "verification_gap" and s["status"] != "done")
+    if verified_count == len(rows) and open_gap_subtasks == 0:
+        gate_headline, gate_cls = "100% GREEN", "text-emerald-300"
+    elif failed_count > 0 or open_gap_subtasks > 0:
+        gate_headline, gate_cls = "GAPS / ATTENTION", "text-rose-300"
+    else:
+        gate_headline, gate_cls = f"PARTIAL ({verified_count}/{len(rows)})", "text-amber-300"
+    verified_cls = "text-emerald-300" if verified_count == len(rows) else "text-amber-300"
 
     peak_width = max(runner_wave_sizes.values()) if runner_wave_sizes else len(rows)
     distinct_waves = len(runner_wave_sizes)
@@ -871,11 +929,12 @@ def cmd_render_dashboard(args: argparse.Namespace) -> None:
             commit_badge = f"scope: {r['scope']}"
 
         verdict = r["verdict"] or ("VERIFIED GREEN" if r["before_summary"] else "PENDING")
-        badge_cls = (
-            "bg-emerald-500 text-slate-950"
-            if "FAIL" not in verdict.upper() and "PENDING" not in verdict.upper()
-            else "bg-amber-400 text-slate-950"
-        )
+        if is_verified_green(r):
+            badge_cls = "bg-emerald-500 text-slate-950"
+        elif r["status"] == "failed" or has_failure_verdict(verdict):
+            badge_cls = "bg-rose-500 text-white"
+        else:
+            badge_cls = "bg-amber-400 text-slate-950"
 
         before_sum = r["before_summary"] or "Pending execution."
         after_sum = r["after_summary"] or "Pending execution."
@@ -885,11 +944,11 @@ def cmd_render_dashboard(args: argparse.Namespace) -> None:
             f"""
             <tr data-wave="{esc(w_tag)}" class="roster-row border-t border-slate-100 hover:bg-slate-50/80">
               <td class="py-3 px-4 font-mono text-xs font-semibold"><a href="#{anchor_id}" class="text-indigo-600 hover:underline">{esc(r['agent_id'])}</a><div class="text-slate-500 font-sans font-normal">{esc(r['role'])}</div></td>
-              <td class="py-3 px-4 text-xs"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">{esc(w_lbl)}</span></td>
+              <td class="py-3 px-4 text-xs"><span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">{esc(w_lbl)}</span></td>
               <td class="py-3 px-4 text-sm text-slate-800">{esc(r['primary_task'])}</td>
               <td class="py-3 px-4 font-mono text-xs text-slate-600">{esc(scope_or_commit)}</td>
               <td class="py-3 px-4 text-xs text-slate-600">{esc(headline)}</td>
-              <td class="py-3 px-4 text-xs"><span class="px-2.5 py-0.5 rounded-full font-bold {badge_cls}">{esc(verdict)}</span></td>
+              <td class="py-3 px-4 text-xs"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full font-bold {badge_cls}">{esc(verdict)}</span></td>
             </tr>"""
         )
 
@@ -1024,12 +1083,12 @@ def cmd_render_dashboard(args: argparse.Namespace) -> None:
       </div>
       <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/10">
         <div class="text-xs uppercase tracking-wider text-slate-300">Deliverables Landed</div>
-        <div class="text-2xl font-bold mt-1 text-emerald-300">{landed_count}/{len(rows)} Verified</div>
+        <div class="text-2xl font-bold mt-1 {verified_cls}">{verified_count}/{len(rows)} Verified</div>
         <div class="text-xs text-slate-300 mt-1">{len(subtasks)} subtasks / stitch items tracked</div>
       </div>
       <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/10">
         <div class="text-xs uppercase tracking-wider text-slate-300">Quality &amp; Anchor Gate</div>
-        <div class="text-2xl font-bold mt-1 text-emerald-300">100% GREEN</div>
+        <div class="text-2xl font-bold mt-1 {gate_cls}">{esc(gate_headline)}</div>
         <div class="text-xs text-slate-300 mt-1">{esc(ann.get('test_cmd') or 'All swarm verification checks passed')}</div>
       </div>
     </div>
