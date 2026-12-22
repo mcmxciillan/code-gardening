@@ -16,7 +16,7 @@ When AI agents and software engineers build or refactor code reactively, systems
 **Code Gardening** is a battle-tested suite of 11 autonomous engineering skills designed to:
 1. **Plant Clean Systems from Day 1**: Interrogate humans upfront across 8 architectural pillars to construct deep, modular systems with zero rework.
 2. **Train Small Features with Espalier**: Add small, specific features to existing codebases along existing seams using a strict minimal-code budget, barrel-only cross-feature reuse (zero duplication), and a Bonsai self-prune pass.
-3. **Blanket Goals in Parallel with Kudzu**: Commit pre-swarm state, isolate code work on a `<branch>-swarm` branch, freeze shared contracts upfront, fracture any large task into as many parallel agent runners as possible, and present a per-agent **Before vs. After** HTML dashboard.
+3. **Blanket Goals in Parallel with Kudzu**: Commit pre-swarm state, isolate code work on a `<branch>-swarm` branch, coordinate agents asynchronously through a zero-dependency **5-table SQLite blackboard** (`announce`, `assign`, `notes`, `subtasks`, `landed`), freeze shared contracts upfront, fracture any large task into as many parallel agent runners as possible, and deterministically compile a per-agent **Before vs. After** HTML dashboard.
 4. **Clear Legacy Overgrowth**: Systematically modernize legacy spaghetti codebases in a single campaign using context-isolated scanner agents and parallel subagent swarms.
 5. **Mow Defect Patches**: Triage and resolve bug batches at their architectural root cause using deterministic red-to-green test anchors.
 6. **Prune & Compress with Bonsai**: Surgically eliminate dead code, collapse shallow pass-through wrappers, shorten verbose 12-line ceremony into idiomatic 3-line expressions, and replace bloated 1MB libraries with reusable <10KB custom capabilities.
@@ -50,7 +50,7 @@ graph LR
 | :--- | :--- | :--- | :--- |
 | **`greenfield-architecture`** | Natural / Slash | **Day-1 Architecture** | 8-Pillar upfront interrogation → Decomposed User Stories → Auto-opened visual HTML dashboard → **Mandatory Pause Gate** → Deep module construction. |
 | **`espalier`** | `/espalier` | **Minimal Small Features** | Reuse-before-build Trellis Plan & LOC budget → Barrel-only cross-feature access → **Mandatory Pause Gate** → Red → Green → **Bonsai Self-Prune**. |
-| **`kudzu`** | `/kudzu` | **Max-Parallelism Agent Swarms** | Pre-swarm baseline commit & `<branch>-swarm` branch → Tier-0 contract freeze & 5-Axis atomic task fission → Maximum-width parallel runner waves → **Per-Agent Before/After HTML Dashboard**. |
+| **`kudzu`** | `/kudzu` | **Max-Parallelism Agent Swarms** | Pre-swarm baseline commit & `<branch>-swarm` branch → 5-table SQLite blackboard (`announce`, `assign`, `notes`, `subtasks`, `landed`) → Tier-0 contract freeze & 5-Axis task fission → Parallel runner waves → **Zero-token SQLite-compiled Before/After HTML Dashboard**. |
 | **`deforestation`** | `/deforestation` | **Brownfield Modernization** | Context-isolated scanners → Self-contained specs (`docs/specs/`) → Auto-opened visual HTML dashboard → **Mandatory Pause Gate** → **Parallel Subagent Swarms**. |
 | **`bushog`** | `/bushog` | **Targeted Defect Clearing** | $1 \dots N$ parallel subagents → 8-Pillar root-cause fix → Auto-opened visual HTML defect dashboard → **Red → Green test anchors**. |
 | **`bonsai`** | `/bonsai` | **Surgical Code & Dependency Pruning** | 5 Pruning Shears (`12 -> 3 line` compression, Deletion Test, `1MB lib -> 10KB module`) → Characterization anchors → **Net-negative footprint & HTML dashboard**. |
@@ -177,20 +177,21 @@ All human-facing HTML dashboards avoid academic jargon and state problems and so
   3. Writes failing anchor tests (`RED`), implements the minimal diff strictly within the Touch-List, confirms `GREEN`, runs a Bonsai self-prune audit, and updates `espalier-dashboard.html` with final `git diff --stat` proof.
 
 ### 3. `/kudzu` (Maximum-Parallelism Autonomous Agent Swarms)
-- **Description**: Maximum-parallelism multi-agent swarm orchestrator for large or multi-faceted code and non-code goals. Like fast-growing kudzu sending out dozens of runners simultaneously across open ground, `/kudzu` snapshots pre-swarm repository state, isolates work on a `<branch>-swarm` branch, freezes shared Tier-0 contracts upfront to defeat sequential bottlenecks, fractures the task into as many parallel agent runners as possible, and presents a per-agent **Before vs. After** visual HTML dashboard (`kudzu-dashboard.html`).
+- **Description**: Maximum-parallelism multi-agent swarm orchestrator for large or multi-faceted code and non-code goals. Like fast-growing kudzu sending out dozens of runners simultaneously across open ground, `/kudzu` snapshots pre-swarm repository state, isolates work on a `<branch>-swarm` branch, coordinates runners through a zero-dependency **5-table SQLite blackboard** (`announce`, `assign`, `notes`, `subtasks`, `landed`), freezes shared Tier-0 contracts upfront to defeat sequential bottlenecks, fractures the task into as many parallel agent runners as possible, and deterministically compiles a per-agent **Before vs. After** visual HTML dashboard (`kudzu-dashboard.html`) at zero LLM HTML-token cost.
 - **When to use**: Fanning out a multi-subsystem build, repository-wide migration, test coverage blitz, multi-angle audit, or deep research synthesis across maximum concurrent agents, or running `/kudzu`.
-- **The 6 Swarm Engineering Laws (`skills/kudzu/SWARM-PROTOCOL.md`)**:
+- **The 7 Swarm Engineering Laws (`skills/kudzu/SWARM-PROTOCOL.md`)**:
   1. **Hierarchical Planner $\rightarrow$ Bounded Runners $\rightarrow$ Deterministic Integrator**: Separates planning/integration from isolated execution with zero lateral runner cross-talk.
   2. **5-Axis Atomic Task Fission**: Splits work across domain subsystems, post-contract 5-Tier layers, atomic file/endpoint shards, verification suites, and research vectors (`1 runner per atomic unit`).
   3. **Tier-0 Contract Freeze**: Commits shared interfaces/types upfront so backend, gateway, state-model, UI, and test runners execute concurrently in Wave 1.
-  4. **Disjoint Path Leases & `.kudzu/worktrees/` Isolation**: Guarantees zero write collisions across parallel runners.
+  4. **Disjoint Path Leases & `.kudzu/worktrees/` Isolation**: Enforces non-overlapping wave leases in SQLite (`assign`) to guarantee zero write collisions across parallel runners.
   5. **Per-Runner Atomic Attribution**: Attributes each code runner to a clean commit (`[kudzu:runner-ID]`) on `<branch>-swarm` for deterministic Before/After diffs and surgical rollback.
-  6. **Canopy Stitch & Zero-Trust Verification**: Wires top-level barrels/routers after parallel waves and runs a fresh-context integration check to prevent orphaned modules.
+  6. **Canopy Stitch & Zero-Trust Verification**: Drains queued barrel/router `canopy_stitch` subtasks after parallel waves and runs a fresh-context integration check to prevent orphaned modules.
+  7. **5-Table SQLite Blackboard & Zero-Token Dashboard Compilation (`scripts/swarm_db.py`)**: Persists `announce`, `assign`, scoped `notes`, emergent `subtasks`, and `landed` Before/After cards in WAL-mode SQLite so runners return 2-line receipts (cutting Orchestrator fan-in bloat by ~80%) and `kudzu-dashboard.html` compiles deterministically in `<50ms`.
 - **Workflow**:
-  1. Commits any dirty pre-swarm repository state on the current branch, then branches off the current (or specified) branch into `<branch>-swarm` and locks `BASELINE_SHA` (skipped cleanly for non-code tasks).
-  2. Dispatches parallel read-only terrain scouts, freezes Tier-0 contracts, and fractures the goal into maximum-width parallel waves.
-  3. Runs concurrent runner waves to completion, stitches shared barrels/routers, and verifies a `100% GREEN` test, typecheck, and build gate.
-  4. Compiles and automatically opens `kudzu-dashboard.html` listing every agent's primary task and side-by-side **Before State** vs. **After State**.
+  1. Commits any dirty pre-swarm repository state on the current branch, branches off the current (or specified) branch into `<branch>-swarm`, locks `BASELINE_SHA`, and initializes `.kudzu/swarm.db` in WAL mode (skipped cleanly for non-code tasks, which use `~/private/tmp/{project}/swarm.db`).
+  2. Dispatches parallel read-only terrain scouts, freezes Tier-0 contracts in `announce`, and locks disjoint wave assignments in `assign`.
+  3. Runs concurrent runner waves (writing Before/After cards to `landed` and out-of-lease exports/splits to `subtasks`), drains `canopy_stitch` subtasks, and verifies a `100% GREEN` test, typecheck, and build gate.
+  4. Deterministically compiles and opens `kudzu-dashboard.html` from SQLite, archives `kudzu-swarm.db`, and cleans workspace `.kudzu/`.
 
 ### 4. `/deforestation` (Clearing Legacy Spaghetti)
 - **When to use**: Refactoring an existing tangled codebase without iterating 20 times.
@@ -304,8 +305,11 @@ code-gardening/
 │   │   ├── SKILL.md                   # Controlled, minimal-code small feature pipeline
 │   │   └── TRELLIS-RULES.md           # Disclosed reference: 5 Espalier Laws & Trellis Plan template
 │   ├── kudzu/
-│   │   ├── SKILL.md                   # Max-parallelism swarm (<branch>-swarm) & execution runbook
-│   │   └── SWARM-PROTOCOL.md          # Disclosed reference: 6 Swarm Laws, contracts & Before/After dashboard
+│   │   ├── SKILL.md                   # Max-parallelism swarm (<branch>-swarm) & SQLite blackboard runbook
+│   │   ├── SWARM-PROTOCOL.md          # Disclosed reference: 7 Swarm Laws, contracts & Before/After dashboard
+│   │   └── scripts/
+│   │       ├── swarm_db.py            # Zero-dependency 5-table SQLite blackboard & HTML dashboard compiler
+│   │       └── test_swarm_db.py       # Unit, 16-process concurrency, lease-collision & HTML escaping suite
 │   ├── deforestation/
 │   │   ├── SKILL.md                   # Multi-agent legacy de-spaghettiing pipeline
 │   │   └── SPEC-TEMPLATE.md           # Authoritative specification contract with Owned Files

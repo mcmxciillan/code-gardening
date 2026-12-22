@@ -4,7 +4,8 @@
   "description": "An agentic software engineering skill suite for greenfield architecture, controlled minimal-code feature additions, maximum-parallelism agent swarms, legacy de-spaghettiing, surgical code pruning, unit & E2E test harness provisioning and high-value test generation, shared vocabulary & documentation synthesis, progressive-depth HTML codebase showcases, bug clearing, 0-trust visual & code PR review, and release management.",
   "main": "index.js",
   "scripts": {
-    "install-skills": "bash install.sh"
+    "install-skills": "bash install.sh",
+    "test": "python3 -m unittest discover -s skills/kudzu/scripts -p 'test_*.py' -v"
   },
   "keywords": [
     "antigravity",
