@@ -49,12 +49,12 @@ graph LR
 ## Workflow 3: Unleashing a Maximum-Parallelism Swarm (`/kudzu`)
 
 1. **Invoke `/kudzu`** on any large or multi-part code, migration, test, audit, or research goal.
-2. **Pre-Swarm Git Snapshot & `<branch>-swarm` Isolation (Code Tasks)**:
-   - Commits any uncommitted repository state on the current branch first, then creates and switches to `<current-or-given-branch>-swarm` while locking `BASELINE_SHA` so pre-swarm work stays 100% isolated.
-3. **Terrain Scouting, 5-Axis Task Fission & Tier-0 Contract Freeze**:
-   - Launches parallel read-only scouts, freezes shared types/contracts upfront (`Tier 0`) to unlock cross-layer parallelism, and fractures the goal into as many atomic parallel runners as genuinely exist using disjoint path leases (or `.kudzu/worktrees/` isolation).
-4. **Parallel Runner Waves, Canopy Stitch & Per-Agent Before/After Dashboard**:
-   - Executes waves concurrently, commits each code runner atomically (`[kudzu:runner-ID]`), stitches shared barrels/routers, verifies `100% GREEN` tests and end-to-end seam integration, and opens `kudzu-dashboard.html` listing every agent's primary task alongside its exact **Before State** and **After State**.
+2. **Pre-Swarm Git Snapshot, `<branch>-swarm` Isolation & SQLite Blackboard Init**:
+   - Commits any uncommitted repository state on the current branch first, switches to `<current-or-given-branch>-swarm` while locking `BASELINE_SHA`, and initializes a WAL-mode 5-table SQLite blackboard (`.kudzu/swarm.db`, excluded via `.git/info/exclude`) via `skills/kudzu/scripts/swarm_db.py`.
+3. **Terrain Scouting, 5-Axis Task Fission, Tier-0 Contract Freeze & Lease Lock**:
+   - Launches parallel read-only scouts (recording scoped facts in `notes`), publishes frozen Tier-0 contracts to `announce`, and locks disjoint wave ownership in `assign` (deterministically rejecting overlapping file leases within any wave, or isolating via `.kudzu/worktrees/`).
+4. **Parallel Runner Waves, Canopy Stitch & Zero-Token SQLite Dashboard**:
+   - Executes waves concurrently—runners enqueue out-of-lease barrel/route exports or emergent sub-problems into `subtasks`, write Before/After cards directly to `landed`, and return 2-line receipts—commits each code runner atomically (`[kudzu:runner-ID]`), drains `canopy_stitch` subtasks, verifies `100% GREEN` tests, and deterministically compiles `kudzu-dashboard.html` from SQLite while archiving `kudzu-swarm.db` and cleaning `.kudzu/`.
 
 ---
 
