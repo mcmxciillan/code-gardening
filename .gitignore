@@ -3,3 +3,5 @@ node_modules/
 *.log
 /tmp/
 ~/private/tmp/
+__pycache__/
+*.pyc
