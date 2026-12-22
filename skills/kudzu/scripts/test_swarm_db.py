@@ -6,6 +6,7 @@ from __future__ import annotations
 from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
+import os
 from pathlib import Path
 import re
 import sqlite3
@@ -436,7 +437,12 @@ class SwarmDbTestSuite(unittest.TestCase):
 
     def test_repository_skill_frontmatter_and_markdown_links(self) -> None:
         repo_root = SCRIPT_DIR.parents[2]
-        md_files = list(repo_root.glob("*.md")) + list(repo_root.glob("docs/**/*.md")) + list(repo_root.glob("skills/**/*.md"))
+        md_files = (
+            list(repo_root.glob("*.md"))
+            + list(repo_root.glob("docs/**/*.md"))
+            + list(repo_root.glob("skills/**/*.md"))
+            + list(repo_root.glob("experimental/**/*.md"))
+        )
         self.assertGreaterEqual(len(md_files), 15)
         link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]+)?\)")
         for md in md_files:
@@ -453,6 +459,46 @@ class SwarmDbTestSuite(unittest.TestCase):
                     continue
                 resolved = (md.parent / target).resolve()
                 self.assertTrue(resolved.exists(), f"Broken link in {md}: {target} -> {resolved}")
+
+    def test_installer_separates_experimental_skills_unless_opted_in(self) -> None:
+        repo_root = SCRIPT_DIR.parents[2]
+        installer = repo_root / "install.sh"
+        exp_skills = ("graft", "hedgerow", "irrigation", "soil-test", "topiary", "root-rot")
+
+        default_target = self.root / "default_install" / "skills"
+        env_default = {**os.environ, "CODE_GARDENING_SKILLS_DIR": str(default_target)}
+        res_default = subprocess.run(["bash", str(installer)], env=env_default, capture_output=True, text=True, check=False)
+        self.assertEqual(res_default.returncode, 0, res_default.stderr)
+        installed_default = sorted(p.name for p in default_target.iterdir() if p.is_dir())
+        self.assertEqual(len(installed_default), 11)
+        for exp in exp_skills:
+            self.assertNotIn(exp, installed_default)
+
+        optin_target = self.root / "optin_install" / "skills"
+        env_optin = {**os.environ, "CODE_GARDENING_SKILLS_DIR": str(optin_target)}
+        res_optin = subprocess.run(
+            ["bash", str(installer), "--experimental"],
+            env=env_optin,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res_optin.returncode, 0, res_optin.stderr)
+        installed_optin = sorted(p.name for p in optin_target.iterdir() if p.is_dir())
+        self.assertEqual(len(installed_optin), 17)
+        for exp in exp_skills:
+            self.assertIn(exp, installed_optin)
+            self.assertTrue((optin_target / exp / "SKILL.md").exists())
+
+        res_bad = subprocess.run(
+            ["bash", str(installer), "--unknown-flag"],
+            env=env_default,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(res_bad.returncode, 0)
+        self.assertIn("unknown flag", res_bad.stderr)
 
 
 if __name__ == "__main__":

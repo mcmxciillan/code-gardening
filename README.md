@@ -73,8 +73,11 @@ Clone the repository and run the automated installer:
 git clone https://github.com/your-username/code-gardening.git ~/code/code-gardening
 cd ~/code/code-gardening
 
-# Run the installation script
+# Run the installation script (installs the 11 proven core skills)
 ./install.sh
+
+# Optional: pass --experimental to also install experimental/* incubator skills
+./install.sh --experimental
 ```
 
 The installer automatically links or copies all skills into your local agent environment (`~/.gemini/config/skills/`, Claude Code, or Antigravity).
@@ -288,6 +291,21 @@ All human-facing HTML dashboards avoid academic jargon and state problems and so
 
 ---
 
+## 🧪 Experimental Skill Incubator (`experimental/`)
+
+Newly researched lifecycle capabilities live in [`experimental/`](experimental/README.md)—cleanly separated from `skills/` (and skipped by default during `./install.sh`) until proven in real-world campaigns:
+
+| Experimental Skill | Focus Area | Primary-Source Anchor |
+| :--- | :--- | :--- |
+| **[`/graft`](experimental/graft/SKILL.md)** | Zero-downtime DB schema, data & upgrade migrations | Fowler *Expand & Contract*, PostgreSQL `lock_timeout`, `CONCURRENTLY`, `NOT VALID` & PG 12+ zero-scan `SET NOT NULL` |
+| **[`/hedgerow`](experimental/hedgerow/SKILL.md)** | Whole-repo security perimeter, BOLA/tenancy & exploit tests | OWASP Top 10 (`94%` Broken Access Control), API1:2023 BOLA, Stanford CCS & ETH Zurich `BaxBench` |
+| **[`/irrigation`](experimental/irrigation/SKILL.md)** | Runtime performance, N+1 elimination & statistical benchmarks | Gregg *USE Method*, `EXPLAIN (ANALYZE, BUFFERS)`, keyset pagination & Google Core Web Vitals (`LCP`, `INP`, `CLS`) |
+| **[`/soil-test`](experimental/soil-test/SKILL.md)** | Observability, silent-catch elimination & health probes | Yuan et al. OSDI '14 (`92%` error-handling outages), OpenTelemetry `traceparent` / cardinality & `/livez` vs `/readyz` |
+| **[`/topiary`](experimental/topiary/SKILL.md)** | 5-State UI resilience & W3C WCAG 2.2 AA accessibility | W3C WCAG 2.2 AA (`24x24px` targets, unobscured focus), Deque `57.38%` `axe-core` study & 5-State UI Stack |
+| **[`/root-rot`](experimental/root-rot/SKILL.md)** | Incident forensics, worktree `git bisect` & Heisenbug isolation | Zeller *Infection Chain* & Delta Debugging (`ddmin`), `git bisect run` (`125` skip / `<128` clamp) & Google SRE ledger |
+
+---
+
 ## 📂 Repository Directory Structure
 
 ```
@@ -333,6 +351,14 @@ code-gardening/
 │   │   └── REVIEW-RUBRIC.md           # 8-Pillars adversarial review rubric
 │   └── tidy/
 │       └── SKILL.md                   # Release merge, issue closure & deploy check
+├── experimental/                      # Separated incubator (opt-in via ./install.sh --experimental)
+│   ├── README.md                      # Incubator overview, primary sources & graduation gates
+│   ├── graft/                         # /graft: Zero-downtime Expand/Dual-Write/Contract migrations
+│   ├── hedgerow/                      # /hedgerow: Whole-repo security, BOLA/tenancy & exploit anchors
+│   ├── irrigation/                    # /irrigation: Runtime profiling, N+1 & statistical benchmarks
+│   ├── soil-test/                     # /soil-test: Observability, silent-catch & probe hardening
+│   ├── topiary/                       # /topiary: 5-State UI resilience & WCAG 2.2 AA accessibility
+│   └── root-rot/                      # /root-rot: Incident forensics, git bisect & Heisenbug isolation
 └── docs/
     ├── ARCHITECTURAL-PRINCIPLES.md    # In-depth 8-Pillars design laws
     └── WORKFLOWS.md                   # Step-by-step lifecycle walkthroughs

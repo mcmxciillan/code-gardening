@@ -1,6 +1,6 @@
 # Human-Facing Visual HTML Dashboard Guide
 
-Shared specification for generating self-contained visual HTML dashboards (`architecture-dashboard.html`, `espalier-dashboard.html`, `kudzu-dashboard.html`, `deforestation-dashboard.html`, `bushog-dashboard.html`, `bonsai-dashboard.html`, `greenhouse-dashboard.html`, `seed-catalog-dashboard.html`, `garden-party-showcase.html`).
+Shared specification for generating self-contained visual HTML dashboards (`architecture-dashboard.html`, `espalier-dashboard.html`, `kudzu-dashboard.html`, `deforestation-dashboard.html`, `bushog-dashboard.html`, `bonsai-dashboard.html`, `greenhouse-dashboard.html`, `seed-catalog-dashboard.html`, `garden-party-showcase.html`, and experimental `graft-dashboard.html`, `hedgerow-dashboard.html`, `irrigation-dashboard.html`, `soil-test-dashboard.html`, `topiary-dashboard.html`, `root-rot-dashboard.html`).
 
 ## 1. Plain-English Rule
 
