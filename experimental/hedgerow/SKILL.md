@@ -76,7 +76,7 @@ Audit every inventoried entrypoint against the **6 Hedgerow Perimeter Laws** in 
 
 ## Phase 5: Visual HTML Hedgerow Dashboard (`hedgerow-dashboard.html`)
 
-Set `PROJECT_NAME` (`basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")`) and `OUT_DIR="$HOME/private/tmp/${PROJECT_NAME}"`.
+Set `PROJECT_NAME` (`basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"`) and `OUT_DIR="$HOME/private/tmp/${PROJECT_NAME}"`.
 
 Compile `${OUT_DIR}/hedgerow-dashboard.html` following [`../../skills/greenfield-architecture/DASHBOARD-STYLE.md`](../../skills/greenfield-architecture/DASHBOARD-STYLE.md) (plain English, zero leaked secret values, Mermaid v11 ESM):
 1. **Perimeter Posture Scorecard**: Total entrypoints audited (`100%`), vulnerabilities sealed by severity (`Critical / High / Medium / Low`), tenant-isolation coverage, dependency CVE status, and negative exploit-anchor tests passing.

@@ -68,7 +68,7 @@ Because automated static DOM rules (`axe-core`) catch **57.38% of accessibility 
 
 ## Phase 5: Visual HTML Topiary Dashboard (`topiary-dashboard.html`)
 
-Set `PROJECT_NAME` (`basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")`) and `OUT_DIR="$HOME/private/tmp/${PROJECT_NAME}"`.
+Set `PROJECT_NAME` (`basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"`) and `OUT_DIR="$HOME/private/tmp/${PROJECT_NAME}"`.
 
 Compile `${OUT_DIR}/topiary-dashboard.html` following [`../../skills/greenfield-architecture/DASHBOARD-STYLE.md`](../../skills/greenfield-architecture/DASHBOARD-STYLE.md):
 1. **UI Completeness & WCAG 2.2 AA Scorecard**: Screens shaped, 5-State coverage (`100%`), `axe-core` violations (`0`), keyboard & `24x24px` target compliance, and double-submit protection.

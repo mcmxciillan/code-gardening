@@ -35,7 +35,7 @@ Do not pollute domain function signatures with `(logger, traceId)` plumbing:
 
 ### Law 4: Enforce Sink-Level PII & Secret Redaction
 Developers eventually log a full request or config object under pressure. Make the logger safe by construction:
-- Recursively redact any key matching `/^(authorization|cookie|set-cookie|password|passwd|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|ssn|cvv|card[-_]?number)$/i` and scrub inline `Bearer [A-Za-z0-9._\-]+` / `sk_(live|test)_[A-Za-z0-9]+` patterns before serialization.
+- Recursively redact any key matching `/^(authorization|cookie|set-cookie|password|passwd|secret|token|x-api-key|api[-_]?key|id[-_]?token|access[-_]?token|refresh[-_]?token|private[-_]?key|client[-_]?secret|ssn|cvv|card[-_]?number)$/i` and scrub inline RFC 6750 `Bearer [A-Za-z0-9._~+/=-]+` / `sk_(live|test)_[A-Za-z0-9]+` patterns before serialization.
 - Escape or strip raw `\r`/`\n` control characters in string fields when writing line-delimited logs.
 
 ### Law 5: Keep Metric Labels Strictly Bounded-Cardinality; Put High-Cardinality IDs in Logs/Spans

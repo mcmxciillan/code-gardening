@@ -46,7 +46,7 @@ Checking *"is the user logged in?"* (`401`) does **not** verify *"does this user
 ### Law 4: SSRF Network Guards & Constant-Time Webhook Verification
 - **Outbound URL Fetching (`CWE-918`)**: Whenever an endpoint fetches a user-influenced URL (webhooks, link previews, imports, avatars):
   1. Allow `https:` (and `http:` only if explicitly required) schemes only.
-  2. Resolve DNS once, validate **every** returned IP (including unwrapping IPv4-mapped IPv6 addresses like `::ffff:169.254.169.254`) against blocked ranges (`127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16` AWS/GCP/Azure IMDS, `::1`, `fc00::/7`, `fe80::/10`, `fd00:ec2::254`), disable automatic cross-host redirects (or re-validate each redirect hop), and connect to the validated IP to prevent DNS-rebinding bypasses.
+  2. Resolve DNS once, unwrap IPv4-mapped IPv6 addresses (`::ffff:169.254.169.254`), and enforce global-unicast allowlisting (`ip.is_global`)—explicitly blocking non-global ranges (`0.0.0.0/8`, `127.0.0.0/8`, `10.0.0.0/8`, `100.64.0.0/10` CGNAT, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16` AWS/GCP/Azure IMDS, `::/128`, `::1`, `fc00::/7`, `fe80::/10`, `fd00:ec2::254`). Disable automatic cross-host redirects (or re-validate each redirect hop) and connect directly to the validated IP to prevent DNS-rebinding bypasses.
 - **Inbound Webhooks (`CWE-345` / `CWE-208`)**: Verify HMAC signatures against the **exact raw request bytes** using `crypto.timingSafeEqual` / `hmac.compare_digest` (checking buffer byte-lengths first), reject timestamps older than `300s`, and track processed webhook event IDs idempotently to block replay attacks.
 
 ### Law 5: Atomic Conditional Mutations on Sensitive Business Flows (Defeating TOCTOU)

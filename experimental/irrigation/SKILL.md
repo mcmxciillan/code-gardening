@@ -57,7 +57,7 @@ Apply optimizations cleanly inside **Pillar 7 Projections**, **Pillar 2 Reposito
 1. Collapse N+1 query loops into a single composite JOIN, `WHERE id = ANY($1)` batch projection, or DataLoader inside the Repository.
 2. Add targeted composite/covering indexes (using `CREATE INDEX CONCURRENTLY` for live production PostgreSQL migrations; cross-reference `/graft`) and convert deep `OFFSET` lists to **Keyset Cursor Pagination** (`WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT $3`).
 3. Parallelize independent I/O calls with bounded concurrency and add explicit cache/memoization boundaries with deterministic invalidation keys where read-to-write ratios justify caching.
-4. Replace $O(N^2)$ nested scans with $O(N)$ `Map`/`Set` lookups—and **revert any micro-change whose re-measured benchmark shows `<5%` or noise-level improvement** (never trade code clarity for unmeasurable complexity!).
+4. Replace $O(N^2)$ nested scans with $O(N)$ `Map`/`Set` lookups—and **revert any micro-change whose re-measured benchmark shows `<15%` improvement without a strict big-$O$ query/complexity reduction** (never trade code clarity for noise-level gains!).
 
 ---
 
@@ -72,7 +72,7 @@ Apply optimizations cleanly inside **Pillar 7 Projections**, **Pillar 2 Reposito
 
 ## Phase 5: Visual HTML Irrigation Dashboard (`irrigation-dashboard.html`)
 
-Set `PROJECT_NAME` (`basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")`) and `OUT_DIR="$HOME/private/tmp/${PROJECT_NAME}"`.
+Set `PROJECT_NAME` (`basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"`) and `OUT_DIR="$HOME/private/tmp/${PROJECT_NAME}"`.
 
 Compile `${OUT_DIR}/irrigation-dashboard.html` following [`../../skills/greenfield-architecture/DASHBOARD-STYLE.md`](../../skills/greenfield-architecture/DASHBOARD-STYLE.md):
 1. **Executive Speedup Scorecard**: `Before -> After` `p50` & `p95` latency (`ms` & speedup multiplier), `Before -> After` SQL/network call count per operation, memory/payload reduction, and `100% GREEN` functional & $O(1)$ query-anchor tests.

@@ -12,7 +12,7 @@ Disclosed performance engineering reference for [`SKILL.md`](SKILL.md).
    - **INP (Interaction to Next Paint — replaced FID in March 2024)**: Good $\le 200\text{ms}$ | Needs Improvement $200\text{ms}–500\text{ms}$ | Poor $> 500\text{ms}$.
    - **CLS (Cumulative Layout Shift)**: Good $\le 0.1$ | Needs Improvement $0.1–0.25$ | Poor $> 0.25$.
 3. **PostgreSQL Query Execution & Buffer Physics** (`postgresql.org/docs/current/sql-explain.html`) & **Markus Winand (*Use The Index, Luke*, `use-the-index-luke.com`)**:
-   - Plain `EXPLAIN` shows planner *estimates* only; `EXPLAIN (ANALYZE, BUFFERS)` records true execution time, loop multipliers, `shared hit` (RAM buffer cache) vs. `shared read` (disk/OS I/O), `Rows Removed by Filter`, and ` external merge Disk` sort spills.
+   - Plain `EXPLAIN` shows planner *estimates* only; `EXPLAIN (ANALYZE, BUFFERS)` records true execution time, loop multipliers, `shared hit` (RAM buffer cache) vs. `shared read` (disk/OS I/O), `Rows Removed by Filter`, and `external merge Disk` sort spills.
    - `OFFSET N` pagination forces the database engine to fetch and discard $N$ index/heap rows ($O(N)$ degradation), whereas **Keyset Pagination** seeks directly into B-Tree leaf pages in $O(\log N)$ time.
 
 ---
@@ -45,7 +45,7 @@ When operations `A`, `B`, and `C` do not depend on each other's outputs, sequent
 
 ### Law 5: Replace $O(N^2)$ In-Memory Scans With $O(N)$ Hash Indexing & Streaming
 - Pre-index lookup arrays once (`const byId = new Map(items.map(i => [i.id, i]))`) before joining or filtering collections ($1,000 \times 1,000 = 1,000,000$ comparisons drops to $2,000$ hash operations).
-- Stream large exports, CSV/NDJSON parses, and file uploads iteratively (generators / Node ` Readable` / Web `ReadableStream`) rather than buffering entire multi-hundred-MB payloads into heap strings.
+- Stream large exports, CSV/NDJSON parses, and file uploads iteratively (generators / Node `Readable` / Web `ReadableStream`) rather than buffering entire multi-hundred-MB payloads into heap strings.
 
 ### Law 6: Keep the UI Main Thread Under `50ms` Tasks & Hero Resources Waterfall-Free
 - **LCP (`<= 2.5s`)**: Initiate data + hero media loading at route entry (SSR / parallel route loader), set `fetchpriority="high"` (and never `loading="lazy"`) on the single above-the-fold LCP image, and avoid client-render → `useEffect` fetch → child-mount → second `useEffect` fetch cascades.

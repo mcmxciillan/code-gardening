@@ -73,7 +73,7 @@ Write deterministic automated tests verifying observability invariants before fi
 
 ## Phase 5: Visual HTML Soil-Test Dashboard (`soil-test-dashboard.html`)
 
-Set `PROJECT_NAME` (`basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")`) and `OUT_DIR="$HOME/private/tmp/${PROJECT_NAME}"`.
+Set `PROJECT_NAME` (`basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"`) and `OUT_DIR="$HOME/private/tmp/${PROJECT_NAME}"`.
 
 Compile `${OUT_DIR}/soil-test-dashboard.html` following [`../../skills/greenfield-architecture/DASHBOARD-STYLE.md`](../../skills/greenfield-architecture/DASHBOARD-STYLE.md):
 1. **Subsurface Health Scorecard**: Silent `catch` blocks eliminated, trace correlation coverage across routes & gateways, PII/secret redaction status (`100%`), metric cardinality safety, and `/livez` vs. `/readyz` separation.

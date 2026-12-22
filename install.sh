@@ -29,22 +29,33 @@ mkdir -p "${TARGET_DIR}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 for skill in greenfield-architecture espalier kudzu deforestation bushog bonsai greenhouse seed-catalog garden-party survey tidy; do
-  if [ -d "${SCRIPT_DIR}/skills/${skill}" ]; then
-    echo "  -> Installing skill: ${skill}..."
-    mkdir -p "${TARGET_DIR}/${skill}"
-    cp -r "${SCRIPT_DIR}/skills/${skill}/"* "${TARGET_DIR}/${skill}/"
+  src_dir="${SCRIPT_DIR}/skills/${skill}"
+  if [ ! -d "${src_dir}" ]; then
+    echo "error: missing core skill directory '${src_dir}'" >&2
+    exit 1
   fi
+  echo "  -> Installing skill: ${skill}..."
+  mkdir -p "${TARGET_DIR}/${skill}"
+  cp -R "${src_dir}/." "${TARGET_DIR}/${skill}/"
 done
 
 if [ "${INCLUDE_EXPERIMENTAL}" = true ]; then
   echo ""
   echo "🧪 Installing Experimental Incubator Skills (--experimental)..."
   for exp_skill in graft hedgerow irrigation soil-test topiary root-rot; do
-    if [ -d "${SCRIPT_DIR}/experimental/${exp_skill}" ]; then
-      echo "  -> Installing experimental skill: ${exp_skill}..."
-      mkdir -p "${TARGET_DIR}/${exp_skill}"
-      cp -r "${SCRIPT_DIR}/experimental/${exp_skill}/"* "${TARGET_DIR}/${exp_skill}/"
+    exp_src="${SCRIPT_DIR}/experimental/${exp_skill}"
+    if [ ! -d "${exp_src}" ]; then
+      echo "error: missing experimental skill directory '${exp_src}'" >&2
+      exit 1
     fi
+    echo "  -> Installing experimental skill: ${exp_skill}..."
+    mkdir -p "${TARGET_DIR}/${exp_skill}"
+    cp -R "${exp_src}/." "${TARGET_DIR}/${exp_skill}/"
+    for md_file in "${exp_src}/"*.md; do
+      [ -f "${md_file}" ] || continue
+      base_md="$(basename "${md_file}")"
+      sed 's|\.\./\.\./skills/|../|g' "${md_file}" > "${TARGET_DIR}/${exp_skill}/${base_md}"
+    done
   done
 else
   echo "  (Skipped experimental/* incubator skills — pass --experimental to opt in)"

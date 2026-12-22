@@ -45,7 +45,7 @@ Never edit production source files to "see if this fixes it." Narrow the search 
      - Exit **`1`** when the target regression reproduces (**bad** commit).
      - Exit **`125`** when the commit fails to compile, install, or boot for unrelated reasons (**skip** untestable commit).
      - **Clamp exit codes `< 128`** (codes `128..255` immediately abort `git bisect run`!).
-   - Run `git bisect start <BAD_REF> <GOOD_REF> && git bisect run "${OUT_DIR}/bisect-probe.sh"` inside `${OUT_DIR}/bisect-tree` ($O(\log_2 N)$ steps: `1,024` commits isolated in `10` probes!), record the exact first-bad commit SHA + diff, and remove `${OUT_DIR}/bisect-tree` & `${OUT_DIR}/bisect-probe.sh`.
+   - Run `git bisect start <BAD_REF> <GOOD_REF> && git bisect run "${OUT_DIR}/bisect-probe.sh"` inside `${OUT_DIR}/bisect-tree` ($O(\log_2 N)$ steps: `1,024` commits isolated in `10` probes!), record the exact first-bad commit SHA + diff, then clean up cleanly via `git -C "${OUT_DIR}/bisect-tree" bisect reset && git worktree remove --force "${OUT_DIR}/bisect-tree" && rm -f "${OUT_DIR}/bisect-probe.sh"`.
 2. **Hypothetico-Deductive Elimination Ledger (When Non-Regression or Config/State Fault)**:
    - List top `2–4` falsifiable hypotheses (`H1..Hk`). For each, state *"If `Hi` is true, observing `X` must show `Y`"* and run a read-only diagnostic check to mark `FALSIFIED` or `CONFIRMED`—retaining every falsified hypothesis in the ledger so dead ends are never repeated.
 
@@ -71,6 +71,8 @@ Once the offending commit or state transition is isolated, trace Andreas Zeller'
 ---
 
 ## Phase 5: Blameless Forensic Report & Dashboard (`root-rot-dashboard.html`)
+
+Set `PROJECT_NAME` (`basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"`) and `OUT_DIR="$HOME/private/tmp/${PROJECT_NAME}"`.
 
 Compile `${OUT_DIR}/root-rot-dashboard.html` following [`../../skills/greenfield-architecture/DASHBOARD-STYLE.md`](../../skills/greenfield-architecture/DASHBOARD-STYLE.md):
 1. **Forensic Resolution Scorecard**: Root commit / trigger identified, hypotheses falsified vs. confirmed, infection-chain depth, repeat-run cure confidence (`100%` across $N$ runs), and permanent regression test path.

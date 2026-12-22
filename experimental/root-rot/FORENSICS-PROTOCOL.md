@@ -8,7 +8,7 @@ Disclosed scientific debugging and automated regression-isolation reference for 
 
 1. **Systematic Debugging, Infection Chains & Delta Debugging**: Andreas Zeller (*Why Programs Fail: A Guide to Systematic Debugging*, Morgan Kaufmann / Saarland University; Zeller & Hildebrandt, *"Simplifying and Isolating Failure-Inducing Input"*, IEEE TSE 2002):
    - Every failure follows a causal **Infection Chain**: a static code **Defect** executes, creating a runtime state **Infection** (first divergence from sane invariants), which **Propagates** across function calls until manifesting externally as an observable **Failure**. Patching the Failure site masks the Infection and spawns secondary data corruption.
-   - **Delta Debugging (`ddmin`)** reduces failure-inducing inputs or change sets in $O(\log N)$ binary splits to a **1-minimal** test case (removing any single remaining element makes the failure disappear).
+   - **Delta Debugging (`ddmin`)** reduces failure-inducing inputs or change sets in $O(\log N)$ best-case binary splits ($O(N^2)$ worst-case) to a **1-minimal** test case (removing any single remaining element makes the failure disappear).
 2. **Official `git-bisect` Exit-Code Specification** (`git-scm.com/docs/git-bisect`):
    - `git bisect run <cmd>` performs binary search over the commit DAG in $\lceil \log_2(N) \rceil$ steps (`1,000` commits $\approx 10$ executions) using strict exit-code semantics:
      - **`0`**: Commit is **good** (bug absent).
@@ -34,12 +34,13 @@ Never run `git bisect` inside the user's active checkout (which checks out histo
 # ${OUT_DIR}/bisect-probe.sh — POSIX-safe git bisect run harness
 # Intentionally omit 'set -e' so crash signals (128..255) are captured and clamped below.
 set -u
+PROBE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # 1. Build / compile prerequisite; if untestable at this commit, return 125 (SKIP)
 npm run build --silent >/dev/null 2>&1 || exit 125
 
-# 2. Execute the deterministic minimal reproduction check
-python3 "${OUT_DIR}/repro_check.py"
+# 2. Execute the deterministic minimal reproduction check co-located in PROBE_DIR
+python3 "${PROBE_DIR}/repro_check.py"
 RC=$?
 
 if [ "${RC}" -eq 0 ]; then
