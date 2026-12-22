@@ -6,6 +6,7 @@ from __future__ import annotations
 from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
+import os
 from pathlib import Path
 import re
 import sqlite3
@@ -436,23 +437,109 @@ class SwarmDbTestSuite(unittest.TestCase):
 
     def test_repository_skill_frontmatter_and_markdown_links(self) -> None:
         repo_root = SCRIPT_DIR.parents[2]
-        md_files = list(repo_root.glob("*.md")) + list(repo_root.glob("docs/**/*.md")) + list(repo_root.glob("skills/**/*.md"))
-        self.assertGreaterEqual(len(md_files), 15)
+        md_files = (
+            list(repo_root.glob("*.md"))
+            + list(repo_root.glob("docs/**/*.md"))
+            + list(repo_root.glob("skills/**/*.md"))
+            + list(repo_root.glob("experimental/**/*.md"))
+        )
+        self.assertGreaterEqual(len(md_files), 28)
         link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]+)?\)")
+        bash_block_re = re.compile(r"```bash\n(.*?)```", flags=re.S)
+
         for md in md_files:
             content = md.read_text(encoding="utf-8")
             if md.name == "SKILL.md":
-                self.assertTrue(content.startswith("---\n"), f"Missing YAML frontmatter in {md}")
-                frontmatter = content.split("---\n", 2)[1]
-                self.assertIn("name:", frontmatter)
-                self.assertIn("description:", frontmatter)
+                self.assertTrue(content.startswith("---\n"), f"Missing opening YAML frontmatter in {md}")
+                parts = content.split("---\n", 2)
+                self.assertEqual(len(parts), 3, f"Missing closing '---' YAML frontmatter delimiter in {md}")
+                frontmatter = parts[1]
+                name_match = re.search(r"^name:\s*(\S+)\s*$", frontmatter, flags=re.M)
+                self.assertIsNotNone(name_match, f"Missing valid 'name:' field in {md}")
+                self.assertEqual(name_match.group(1), md.parent.name, f"Frontmatter name mismatch in {md}")
+                desc_match = re.search(r"^description:\s*(.+)$", frontmatter, flags=re.M)
+                self.assertIsNotNone(desc_match, f"Missing 'description:' field in {md}")
+                desc_head = desc_match.group(1).strip()
+                if desc_head not in (">-", ">", "|-", "|") and not (desc_head.startswith('"') or desc_head.startswith("'")):
+                    self.assertNotIn(": ", desc_head, f"Unquoted YAML 1.2 colon in single-line description of {md}")
+
+            for bash_match in bash_block_re.finditer(content):
+                snippet = re.sub(r"<[A-Za-z0-9_./*\s|-]+>", "placeholder", bash_match.group(1))
+                chk = subprocess.run(["bash", "-n"], input=snippet, text=True, capture_output=True, check=False)
+                self.assertEqual(chk.returncode, 0, f"Invalid bash syntax in {md}:\n{chk.stderr}\nSnippet:\n{snippet}")
+
             stripped = re.sub(r"```.*?```", "", content, flags=re.S)
+            for inline_cmd in re.findall(r"`((?:basename|open|git|python3|npm)\s+[^`\n]+)`", stripped):
+                sanitized = re.sub(r"<[A-Za-z0-9_./*\s|-]+>", "placeholder", inline_cmd)
+                chk_in = subprocess.run(["bash", "-n"], input=sanitized, text=True, capture_output=True, check=False)
+                self.assertEqual(chk_in.returncode, 0, f"Invalid inline bash in {md}: `{inline_cmd}` -> {chk_in.stderr}")
+
             for match in link_re.finditer(stripped):
                 target = match.group(1).strip()
                 if target.startswith(("http://", "https://", "mailto:", "<")):
                     continue
                 resolved = (md.parent / target).resolve()
                 self.assertTrue(resolved.exists(), f"Broken link in {md}: {target} -> {resolved}")
+
+    def test_installer_separates_experimental_skills_unless_opted_in(self) -> None:
+        repo_root = SCRIPT_DIR.parents[2]
+        installer = repo_root / "install.sh"
+        exp_skills = ("graft", "hedgerow", "irrigation", "soil-test", "topiary", "root-rot")
+        link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]+)?\)")
+
+        chk_inst = subprocess.run(["bash", "-n", str(installer)], capture_output=True, text=True, check=False)
+        self.assertEqual(chk_inst.returncode, 0, chk_inst.stderr)
+
+        default_target = self.root / "default install" / "custom-dir"
+        env_default = {**os.environ, "CODE_GARDENING_SKILLS_DIR": str(default_target)}
+        res_default = subprocess.run(["bash", str(installer)], env=env_default, capture_output=True, text=True, check=False)
+        self.assertEqual(res_default.returncode, 0, res_default.stderr)
+        installed_default = sorted(p.name for p in default_target.iterdir() if p.is_dir())
+        self.assertEqual(len(installed_default), 11)
+        for exp in exp_skills:
+            self.assertNotIn(exp, installed_default)
+
+        # Test spaces in path AND non-'skills' basename + idempotent second run + post-install link validity
+        optin_target = self.root / "optin install" / "custom-agent-dir"
+        env_optin = {**os.environ, "CODE_GARDENING_SKILLS_DIR": str(optin_target)}
+        for _ in range(2):
+            res_optin = subprocess.run(
+                ["bash", str(installer), "--experimental"],
+                env=env_optin,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res_optin.returncode, 0, res_optin.stderr)
+
+        installed_optin = sorted(p.name for p in optin_target.iterdir() if p.is_dir())
+        self.assertEqual(len(installed_optin), 17)
+        for exp in exp_skills:
+            self.assertIn(exp, installed_optin)
+            self.assertTrue((optin_target / exp / "SKILL.md").exists())
+
+        for installed_md in optin_target.glob("**/*.md"):
+            stripped = re.sub(r"```.*?```", "", installed_md.read_text(encoding="utf-8"), flags=re.S)
+            for match in link_re.finditer(stripped):
+                target = match.group(1).strip()
+                if target.startswith(("http://", "https://", "mailto:", "<")):
+                    continue
+                resolved = (installed_md.parent / target).resolve()
+                self.assertTrue(resolved.exists(), f"Broken post-install link in {installed_md}: {target} -> {resolved}")
+
+        res_help = subprocess.run(["bash", str(installer), "--help"], env=env_default, capture_output=True, text=True, check=False)
+        self.assertEqual(res_help.returncode, 0)
+        self.assertIn("--experimental", res_help.stdout)
+
+        res_bad = subprocess.run(
+            ["bash", str(installer), "--unknown-flag"],
+            env=env_default,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(res_bad.returncode, 0)
+        self.assertIn("unknown flag", res_bad.stderr)
 
 
 if __name__ == "__main__":
